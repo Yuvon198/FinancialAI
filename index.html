@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinancialAI Dashboard</title>
+    <style>
+        :root {
+            --neon-blue: #00f2fe;
+            --neon-purple: #4facfe;
+            --glass-bg: rgba(10, 15, 30, 0.7);
+            --text-color: #ffffff;
+            --success: #00ff88;
+            --danger: #ff0055;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Galactic Background Elements */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 20px);
+            background-size: 550px 550px, 350px 350px, 250px 250px;
+            background-position: 0 0, 40px 60px, 130px 270px;
+            opacity: 0.4;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 30px;
+            box-shadow: 0 8px 32px 0 rgba(0, 242, 254, 0.1);
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        select {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid var(--neon-blue);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            outline: none;
+            font-weight: 600;
+        }
+
+        select option {
+            background: #090a0f;
+            color: white;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--neon-blue);
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 20px;
+            color: var(--neon-blue);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 10px;
+        }
+
+        /* Ticker Prices */
+        .crypto-ticker, .stock-ticker {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .ticker-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .ticker-price {
+            font-family: monospace;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--neon-blue);
+        }
+
+        .price-change {
+            font-size: 12px;
+            margin-left: 10px;
+            font-weight: 600;
+        }
+
+        .price-change.positive {
+            color: var(--success);
+        }
+
+        .price-change.negative {
+            color: var(--danger);
+        }
+
+        /* Calculator Styles */
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: white;
+            box-sizing: border-box;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--neon-purple);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 242, 254, 0.1);
+            border-left: 4px solid var(--neon-blue);
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* AI Insights Section */
+        .ai-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: var(--success);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(0.8); opacity: 0.5; }
+        }
+
+        .ai-insights {
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(79, 172, 254, 0.1);
+            border-left: 4px solid var(--neon-purple);
+            border-radius: 4px;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .ai-insights h3 {
+            margin: 0 0 10px 0;
+            color: var(--neon-purple);
+            font-size: 14px;
+        }
+
+        .ai-insights p {
+            margin: 8px 0;
+            color: #ddd;
+        }
+
+        .loading {
+            color: #aaa;
+            font-style: italic;
+        }
+
+        .error {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .controls {
+                justify-content: center;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <!-- Header Zone -->
+        <header>
+            <div class="logo">FinancialAI</div>
+            <div class="controls">
+                <label for="currency-select" style="margin: 0; color: white;">Currency:</label>
+                <select id="currency-select" onchange="updateCurrency()">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                    <option value="AUD">AUD ($)</option>
+                    <option value="JPY">JPY (¥)</option>
+                </select>
+            </div>
+        </header>
+
+        <!-- Main Dashboard Content -->
+        <div class="grid">
+            
+            <!-- Real-time Market Prices -->
+            <div class="card">
+                <h2>Live Crypto Markets</h2>
+                <div class="crypto-ticker">
+                    <span class="ticker-name">Bitcoin (BTC)</span>
+                    <div>
+                        <span class="ticker-price" id="btc-price">Loading...</span>
+                        <span class="price-change" id="btc-change"></span>
+                    </div>
+                </div>
+                <div class="crypto-ticker">
+                    <span class="ticker-name">Ethereum (ETH)</span>
+                    <div>
+                        <span class="ticker-price" id="eth-price">Loading...</span>
+                        <span class="price-change" id="eth-change"></span>
+                    </div>
+                </div>
+                <div class="crypto-ticker">
+                    <span class="ticker-name">Solana (SOL)</span>
+                    <div>
+                        <span class="ticker-price" id="sol-price">Loading...</span>
+                        <span class="price-change" id="sol-change"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Live Stock Markets</h2>
+                <div class="stock-ticker">
+                    <span class="ticker-name">Apple Inc. (AAPL)</span>
+                    <div>
+                        <span class="ticker-price" id="aapl-price">Loading...</span>
+                        <span class="price-change" id="aapl-change"></span>
+                    </div>
+                </div>
+                <div class="stock-ticker">
+                    <span class="ticker-name">NVIDIA Corp. (NVDA)</span>
+                    <div>
+                        <span class="ticker-price" id="nvda-price">Loading...</span>
+                        <span class="price-change" id="nvda-change"></span>
+                    </div>
+                </div>
+                <div class="stock-ticker">
+                    <span class="ticker-name">Microsoft (MSFT)</span>
+                    <div>
+                        <span class="ticker-price" id="msft-price">Loading...</span>
+                        <span class="price-change" id="msft-change"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Investment Calculator -->
+            <div class="card">
+                <h2>AI Return Calculator</h2>
+                <div class="input-group">
+                    <label for="calc-asset">Select Asset</label>
+                    <select id="calc-asset">
+                        <option value="BTC">Bitcoin (BTC)</option>
+                        <option value="ETH">Ethereum (ETH)</option>
+                        <option value="AAPL">Apple (AAPL)</option>
+                        <option value="NVDA">NVIDIA (NVDA)</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label for="calc-amount">Investment Amount</label>
+                    <input type="number" id="calc-amount" value="1000" min="1">
+                </div>
+                <div class="input-group">
+                    <label for="calc-growth">Projected Growth (%)</label>
+                    <input type="number" id="calc-growth" value="12" min="-100">
+                </div>
+                <button onclick="calculateReturns()">Run AI Projection</button>
+                <div class="result" id="calc-result">
+                    Fill data and press calculate.
+                </div>
+            </div>
+
+            <!-- AI Engine Insights -->
+            <div class="card">
+                <h2>FinancialAI Engine Status</h2>
+                <div class="ai-status">
+                    <div class="pulse-dot"></div>
+                    <span>Neural Network Connected</span>
+                </div>
+                <div class="ai-insights" id="ai-insights">
+                    <h3>Market Analysis</h3>
+                    <p class="loading">Loading AI insights...</p>
+                </div>
+            </div>
+
+            <!-- Portfolio Summary -->
+            <div class="card">
+                <h2>Portfolio Summary</h2>
+                <div style="padding: 10px 0;">
+                    <p><strong>Total Assets:</strong> <span id="total-assets">$0.00</span></p>
+                    <p><strong>24h Change:</strong> <span id="daily-change" style="color: var(--success);">+0.00%</span></p>
+                    <p><strong>Recommendation:</strong> <span id="recommendation" style="color: var(--neon-purple);">Analyzing...</span></p>
+                </div>
+            </div>
+
+            <!-- Sentiment Analysis -->
+            <div class="card">
+                <h2>Market Sentiment</h2>
+                <div style="padding: 10px 0;">
+                    <p><strong>Overall Sentiment:</strong></p>
+                    <p id="sentiment" style="color: var(--success); font-weight: 700; font-size: 18px;">Analyzing...</p>
+                    <p style="font-size: 12px; color: #aaa; margin-top: 15px;">
+                        <span id="sentiment-details">Processing market data...</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Configuration
+        const API_BASE = '/api';
+        let currentCurrency = 'USD';
+        const currencySymbols = {
+            'USD': '$',
+            'EUR': '€',
+            'GBP': '£',
+            'AUD': '$',
+            'JPY': '¥'
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateMarketPrices();
+            getAIInsights();
+            getPortfolioSummary();
+            
+            // Update prices every 30 seconds
+            setInterval(updateMarketPrices, 30000);
+            setInterval(getAIInsights, 60000);
+            setInterval(getPortfolioSummary, 45000);
+        });
+
+        function updateCurrency() {
+            currentCurrency = document.getElementById('currency-select').value;
+            updateMarketPrices();
+        }
+
+        async function updateMarketPrices() {
+            try {
+                const response = await fetch(`${API_BASE}/prices?currency=${currentCurrency}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    // Update crypto prices
+                    updatePriceDisplay('btc', data.data.BTC);
+                    updatePriceDisplay('eth', data.data.ETH);
+                    updatePriceDisplay('sol', data.data.SOL);
+                    
+                    // Update stock prices
+                    updatePriceDisplay('aapl', data.data.AAPL);
+                    updatePriceDisplay('nvda', data.data.NVDA);
+                    updatePriceDisplay('msft', data.data.MSFT);
+                }
+            } catch (error) {
+                console.error('Error fetching prices:', error);
+            }
+        }
+
+        function updatePriceDisplay(symbol, priceData) {
+            const priceElement = document.getElementById(`${symbol}-price`);
+            const changeElement = document.getElementById(`${symbol}-change`);
+            
+            if (priceElement && priceData) {
+                const symbol_char = currencySymbols[currentCurrency];
+                priceElement.textContent = `${symbol_char}${priceData.price.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                
+                if (changeElement) {
+                    const changeClass = priceData.change >= 0 ? 'positive' : 'negative';
+                    const changeText = priceData.change >= 0 ? '+' : '';
+                    changeElement.textContent = `${changeText}${priceData.change.toFixed(2)}%`;
+                    changeElement.className = `price-change ${changeClass}`;
+                }
+            }
+        }
+
+        function calculateReturns() {
+            const asset = document.getElementById('calc-asset').value;
+            const amount = parseFloat(document.getElementById('calc-amount').value);
+            const growth = parseFloat(document.getElementById('calc-growth').value);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid investment amount');
+                return;
+            }
+            
+            const returnAmount = (amount * growth) / 100;
+            const finalAmount = amount + returnAmount;
+            
+            const resultDiv = document.getElementById('calc-result');
+            resultDiv.innerHTML = `
+                <strong>${asset} Investment Analysis</strong><br>
+                Initial Investment: ${currencySymbols[currentCurrency]}${amount.toFixed(2)}<br>
+                Projected Growth: ${growth.toFixed(2)}%<br>
+                Projected Return: ${currencySymbols[currentCurrency]}${returnAmount.toFixed(2)}<br>
+                <span style="color: var(--neon-blue); font-size: 18px;">Final Amount: ${currencySymbols[currentCurrency]}${finalAmount.toFixed(2)}</span>
+            `;
+        }
+
+        async function getAIInsights() {
+            try {
+                const response = await fetch(`${API_BASE}/ai-insights`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    const insightsDiv = document.getElementById('ai-insights');
+                    insightsDiv.innerHTML = `
+                        <h3>Market Insights</h3>
+                        <p>${data.data.analysis}</p>
+                        <p style="font-size: 12px; color: #999; margin-top: 10px;">Last updated: ${new Date().toLocaleTimeString()}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching AI insights:', error);
+            }
+        }
+
+        async function getPortfolioSummary() {
+            try {
+                const response = await fetch(`${API_BASE}/portfolio`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    document.getElementById('total-assets').textContent = 
+                        `${currencySymbols[currentCurrency]}${data.data.totalAssets.toLocaleString('en-US', {minimumFractionDigits: 2})}`;
+                    
+                    const dailyChange = data.data.dailyChange;
+                    const changeElement = document.getElementById('daily-change');
+                    const changeClass = dailyChange >= 0 ? 'positive' : 'negative';
+                    const changeText = dailyChange >= 0 ? '+' : '';
+                    changeElement.textContent = `${changeText}${dailyChange.toFixed(2)}%`;
+                    changeElement.className = changeClass;
+                    
+                    document.getElementById('recommendation').textContent = data.data.recommendation;
+                    document.getElementById('sentiment').textContent = data.data.sentiment;
+                    document.getElementById('sentiment-details').textContent = data.data.sentimentDetails;
+                }
+            } catch (error) {
+                console.error('Error fetching portfolio:', error);
+            }
+        }
+    </script>
+</body>
+</html>
